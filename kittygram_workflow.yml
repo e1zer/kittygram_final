@@ -2,8 +2,6 @@ name: Kittygram CI/CD
 
 on:
   push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -52,6 +50,7 @@ jobs:
           CI: true
 
   build-and-push:
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-24.04
     needs:
       - backend-tests
