@@ -3,7 +3,7 @@
 Kittygram is a web app for sharing photos and achievements of cats. This
 repository runs the React frontend, Django REST API, PostgreSQL, and Nginx in
 Docker containers. GitHub Actions checks the backend and frontend, publishes
-three Docker Hub images, deploys them to a server, and sends a Telegram notice.
+three Docker Hub images, and sends a Telegram notice.
 
 ## Run locally
 
@@ -32,6 +32,8 @@ and media data are stored in named Docker volumes.
 
 ## CI/CD setup
 
+Create public Docker Hub repositories named `kittygram_backend`,
+`kittygram_frontend`, and `kittygram_gateway` under your Docker Hub account.
 Create a Docker Hub access token and add these repository secrets in GitHub
 under **Settings → Secrets and variables → Actions**:
 
@@ -39,30 +41,19 @@ under **Settings → Secrets and variables → Actions**:
 | --- | --- |
 | `DOCKERHUB_USERNAME` | Your Docker Hub username |
 | `DOCKERHUB_TOKEN` | Docker Hub access token |
-| `SERVER_HOST` | Server IP address or hostname |
-| `SERVER_USER` | SSH username |
-| `SERVER_SSH_KEY` | Private SSH key for that server |
-| `SERVER_DEPLOY_PATH` | Absolute server directory for Kittygram |
 | `TELEGRAM_TO` | Telegram chat ID for notifications |
 | `TELEGRAM_TOKEN` | Token of your Telegram bot |
 
-Create public Docker Hub repositories named `kittygram_backend`,
-`kittygram_frontend`, and `kittygram_gateway` under your Docker Hub account.
-The server needs Docker Compose and an `.env` file in `SERVER_DEPLOY_PATH`.
-The existing public Nginx reverse proxy must route the Kittygram domain to
-port `9000`; Taski must also be available through that same server. Configure
-`ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` in the server `.env` for the
-Kittygram domain. Do not commit `.env` or private credentials.
-
 Pushing to `main` runs backend Ruff and Django tests plus frontend tests. On
 success, the workflow publishes `kittygram_backend`, `kittygram_frontend`,
-and `kittygram_gateway` to Docker Hub, updates the server, and sends a
-Telegram notification.
+and `kittygram_gateway` to Docker Hub, then sends a Telegram notification.
+It does not deploy to a public server.
 
-## Run the project checklist tests
+## Full Practicum integration tests
 
-Create `tests.yml` in the repository root with your own public deployment
-addresses and Docker Hub username:
+The provided integration tests check that Kittygram and Taski are accessible
+over HTTPS on the same server and that the Docker Hub images are public. For
+those tests, create `tests.yml` in the repository root with real addresses:
 
 ```yaml
 repo_owner: e1zer
@@ -71,7 +62,7 @@ taski_domain: https://your-taski-domain.example
 dockerhub_username: your_dockerhub_username
 ```
 
-After the workflow is in place, keep a copy at the repository root as
-`kittygram_workflow.yml`, as expected by the Practicum checker. Install
-`backend/requirements.txt` and run `pytest` from the repository root after
-both applications are available at their HTTPS addresses.
+Without a public server, the local Docker setup and the CI image publishing
+steps can still be completed, but those public URL integration tests cannot
+pass. Keep a copy of the workflow at the repository root as
+`kittygram_workflow.yml`, as expected by the Practicum checker.

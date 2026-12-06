@@ -86,35 +86,9 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/kittygram_${{ matrix.component }}:latest
 
-  deploy:
-    runs-on: ubuntu-latest
-    needs: build-and-push
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-      - name: Copy production compose file to server
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          source: docker-compose.production.yml
-          target: ${{ secrets.SERVER_DEPLOY_PATH }}
-      - name: Pull images and restart Kittygram
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          script: |
-            cd "${{ secrets.SERVER_DEPLOY_PATH }}"
-            export DOCKERHUB_USERNAME='${{ secrets.DOCKERHUB_USERNAME }}'
-            docker compose -f docker-compose.production.yml pull
-            docker compose -f docker-compose.production.yml up -d --remove-orphans
-
   notify:
     runs-on: ubuntu-latest
-    needs: deploy
+    needs: build-and-push
     steps:
       - name: Send success notification to Telegram
         uses: appleboy/telegram-action@v1
@@ -122,6 +96,6 @@ jobs:
           to: ${{ secrets.TELEGRAM_TO }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
           message: |
-            Kittygram CI/CD завершился успешно.
+            Образы Kittygram опубликованы успешно.
             Репозиторий: ${{ github.repository }}
             Коммит: ${{ github.sha }}
