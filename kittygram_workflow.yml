@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   backend-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -32,7 +32,7 @@ jobs:
         run: python manage.py test
 
   frontend-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -52,7 +52,7 @@ jobs:
           CI: true
 
   build-and-push:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs:
       - backend-tests
       - frontend-tests
@@ -87,7 +87,7 @@ jobs:
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/kittygram_${{ matrix.component }}:latest
 
   notify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build-and-push
     steps:
       - name: Send success notification to Telegram
